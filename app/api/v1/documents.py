@@ -1,8 +1,8 @@
 
 import uuid
 from typing import Annotated
-
 from pathlib import Path
+
 
 from fastapi.responses import FileResponse
 from fastapi import UploadFile, File
@@ -105,6 +105,7 @@ async def update_document(
     )
 
 
+
 @router.delete(
     "/{document_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -126,15 +127,18 @@ async def delete_document(
             detail="Document not found",
         )
 
+    file_path = Path("storage") / document.storage_key
+
     await document_repository.delete_document(db, document)
+
+    try:
+        file_path.unlink(missing_ok=True)
+    except OSError:
+        # Log this failure in the production implementation.
+        pass
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
-@router.post(
-    "/upload",
-    response_model=DocumentResponse,
-    status_code=status.HTTP_201_CREATED,
-)
 async def upload_document(
     db: DatabaseSession,
     current_user: CurrentUser,
