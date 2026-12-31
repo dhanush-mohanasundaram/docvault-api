@@ -9,9 +9,19 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     environment: str = "development"
 
-    database_url: str="postgresql+asyncpg://neondb_owner:npg_Js6TlUKICg7N@ep-plain-bonus-boh356s5-pooler.c-11.us-east-2.aws.neon.tech/docvault_db?ssl=require"
-    secret_key: SecretStr="ne68XSk9_vsTNiFzcEaxRn0XS9CjDa69d340Ex_J-VKYwtPQWXNMfQVWPgZJTimv"
+    database_url: str
+    secret_key: SecretStr
     access_token_expire_minutes: int = 30
+
+    # NVIDIA NIM configuration
+    nvidia_api_key: SecretStr | None = None
+    nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
+    nvidia_model: str = "nvidia/nemotron-3-super-120b-a12b"
+    nvidia_timeout_seconds: float = 60.0
+    nvidia_max_retries: int = 2
+
+    # AI document processing limits
+    ai_max_document_chars: int = 100_000
 
     model_config = SettingsConfigDict(
         env_file=".env",

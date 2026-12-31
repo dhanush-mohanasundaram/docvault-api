@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from uuid import UUID
 
@@ -21,11 +20,13 @@ class DocumentUpdate(BaseModel):
 
     @field_validator("title")
     @classmethod
-    def title_must_not_be_null(cls, value):
+    def validate_title(cls, value: str | None) -> str:
         if value is None:
             raise ValueError("Title cannot be null")
 
-        if not value.strip():
+        value = value.strip()
+
+        if not value:
             raise ValueError("Title cannot be empty")
 
         return value
@@ -39,7 +40,30 @@ class DocumentResponse(BaseModel):
     content_type: str
     size_bytes: int
     description: str | None
+
+    processing_status: str
+    processing_attempts: int
+    processing_error: str | None
+
+    ai_summary: str | None
+    summary_status: str
+    summary_attempts: int
+    summary_error: str | None
+
     created_at: datetime
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class DocumentContentResponse(BaseModel):
+    document_id: UUID
+    title: str
+    content: str
+
+
+class DocumentSummaryResponse(BaseModel):
+    document_id: UUID
+    title: str
+    summary: str
+    summary_status: str
