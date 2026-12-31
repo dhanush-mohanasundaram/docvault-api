@@ -1,3 +1,4 @@
+
 from datetime import datetime
 from uuid import UUID
 
@@ -11,6 +12,8 @@ class DocumentCreate(BaseModel):
     size_bytes: int = Field(ge=0)
     description: str | None = None
 
+    model_config = ConfigDict(extra="forbid")
+
 
 class DocumentUpdate(BaseModel):
     title: str | None = Field(default=None, max_length=255)
@@ -21,8 +24,10 @@ class DocumentUpdate(BaseModel):
     def title_must_not_be_null(cls, value):
         if value is None:
             raise ValueError("Title cannot be null")
+
         if not value.strip():
             raise ValueError("Title cannot be empty")
+
         return value
 
 
