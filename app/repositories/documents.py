@@ -1,3 +1,4 @@
+
 import uuid
 
 from sqlalchemy import select
@@ -9,9 +10,11 @@ from app.models.document import Document
 async def create_document(
     db: AsyncSession,
     document_data: dict,
+    owner_id: uuid.UUID,
 ) -> Document:
     document = Document(
         storage_key=f"documents/{uuid.uuid4()}",
+        owner_id=owner_id,
         **document_data,
     )
 
@@ -25,20 +28,26 @@ async def create_document(
 async def get_document(
     db: AsyncSession,
     document_id: uuid.UUID,
+    owner_id: uuid.UUID,
 ) -> Document | None:
     result = await db.execute(
-        select(Document).where(Document.id == document_id)
+        select(Document).where(
+            Document.id == document_id,
+            Document.owner_id == owner_id,
+        )
     )
     return result.scalar_one_or_none()
 
 
 async def get_documents(
     db: AsyncSession,
+    owner_id: uuid.UUID,
     offset: int = 0,
     limit: int = 20,
 ) -> list[Document]:
     result = await db.execute(
         select(Document)
+        .where(Document.owner_id == owner_id)
         .order_by(Document.created_at.desc())
         .offset(offset)
         .limit(limit)
@@ -66,3 +75,20 @@ async def delete_document(
 ) -> None:
     await db.delete(document)
     await db.commit()
+async def create_document(
+    db: AsyncSession,
+    document_data: dict,
+    owner_id: uuid.UUID,
+    storage_key: str | None = None,
+) -> Document:
+    document = Document(
+        storage_key=storage_key or f"documents/{uuid.uuid4()}",
+        owner_id=owner_id,
+        **document_data,
+    )
+
+    db.add(document)
+    await db.commit()
+    await db.refresh(document)
+
+    return document
